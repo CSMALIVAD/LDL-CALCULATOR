@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>LDL Calculator (Friedewald & Sampson)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    color: black;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 500px;
+    margin: auto;
+}
+
+input, select {
+    width: 90%;
+    padding: 10px;
+    margin: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px;
+    width: 95%;
+    background: #0077b6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.result {
+    margin-top: 15px;
+    font-size: 18px;
+    font-weight: bold;
+}
+.low { color: green; }
+.borderline { color: orange; }
+.high { color: red; }
+
+table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+}
+
+td, th {
+    border: 1px solid #ddd;
+    padding: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>LDL Cholesterol Calculator</h2>
+
+<div class="container">
+
+<select id="unit">
+<option value="mg">mg/dL</option>
+<option value="mmol">mmol/L</option>
+</select>
+
+<input type="number" id="tc" placeholder="Total Cholesterol">
+<input type="number" id="hdl" placeholder="HDL Cholesterol">
+<input type="number" id="tg" placeholder="Triglycerides">
+
+<button onclick="calculateLDL()">Calculate LDL</button>
+
+<div id="output" class="result"></div>
+
+<table>
+<tr><th>LDL Level (mg/dL)</th><th>Category</th></tr>
+<tr><td>< 100</td><td>Optimal</td></tr>
+<tr><td>100–129</td><td>Near Optimal</td></tr>
+<tr><td>130–159</td><td>Borderline High</td></tr>
+<tr><td>160–189</td><td>High</td></tr>
+<tr><td>≥ 190</td><td>Very High</td></tr>
+</table>
+
+</div>
+
+<script>
+function calculateLDL() {
+
+let unit = document.getElementById("unit").value;
+let tc = parseFloat(document.getElementById("tc").value);
+let hdl = parseFloat(document.getElementById("hdl").value);
+let tg = parseFloat(document.getElementById("tg").value);
+
+if(unit === "mmol"){
+    tc = tc * 38.67;
+    hdl = hdl * 38.67;
+    tg = tg * 88.57;
+}
+
+if(isNaN(tc) || isNaN(hdl) || isNaN(tg)){
+    document.getElementById("output").innerHTML = "Enter all values";
+    return;
+}
+
+/* Friedewald */
+let ldlF = tc - hdl - (tg / 5);
+
+/* Sampson Equation */
+let nonHDL = tc - hdl;
+let ldlS = (nonHDL * 0.948) - (tg * 0.971 / 8.56) + 9.44;
+
+if(unit === "mmol"){
+    ldlF = ldlF / 38.67;
+    ldlS = ldlS / 38.67;
+}
+
+ldlF = ldlF.toFixed(1);
+ldlS = ldlS.toFixed(1);
+
+let category = "";
+let colorClass = "";
+
+let checkLDL = unit === "mmol" ? ldlF * 38.67 : ldlF;
+
+if(checkLDL < 100){
+    category = "Optimal";
+    colorClass = "low";
+}
+else if(checkLDL < 130){
+    category = "Near Optimal";
+    colorClass = "low";
+}
+else if(checkLDL < 160){
+    category = "Borderline High";
+    colorClass = "borderline";
+}
+else{
+    category = "High";
+    colorClass = "high";
+}
+
+document.getElementById("output").innerHTML =
+"<div class='"+colorClass+"'>Friedewald LDL: " + ldlF + " " + (unit==="mg"?"mg/dL":"mmol/L") + "</div>" +
+"<div class='"+colorClass+"'>Sampson LDL: " + ldlS + " " + (unit==="mg"?"mg/dL":"mmol/L") + "</div>" +
+"<br>Category: " + category;
+
+}
+</script>
+
+</body>
+</html>
